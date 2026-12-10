@@ -8,15 +8,16 @@ const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 indexer.onBlock(
   {
     name: "TotalSupplySnapshot",
-    chain: 1,
-    interval: 1000,
+    // Every 1000th block on Ethereum mainnet.
+    where: ({ chain }) =>
+      chain.id === 1 ? { block: { number: { _every: 1000 } } } : false,
   },
   async ({ block, context }) => {
     const latestSupply = await context.TotalSupply.get("latest");
     if (!latestSupply) return;
 
     context.TotalSupplySnapshot.set({
-      id: `${block.chainId}_${block.number}`,
+      id: `${context.chain.id}_${block.number}`,
       supply: latestSupply.currentSupply,
       blockNumber: latestSupply.blockNumber,
       timestamp: latestSupply.timestamp,
